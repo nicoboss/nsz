@@ -14,7 +14,7 @@ strategy:
     Python37:
       python.version: '3.7.17'
     Python38:
-      python.version: '3.8.20'
+      python.version: '3.8.18'
     Python39:
       python.version: '3.9.25'
     Python310x:
