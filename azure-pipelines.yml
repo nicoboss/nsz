@@ -11,26 +11,29 @@ variables:
 strategy:
   maxParallel: 4
   matrix:
-    Python360:
-      python.version: '3.6.0'
-    Python368:
-      python.version: '3.6.8'
-    Python376:
-      python.version: '3.7.6'
-    Python383:
-      python.version: '3.8.3'
-    #Python39:
-    #  python.version: '3.9'
-    #Python310x:
-    #  python.version: '3.10'
-    #Python311x:
-    #  python.version: '3.11'
-    #Python312x:
-    #  python.version: '3.12'
+    Python37:
+      python.version: '3.7.17'
+    Python38:
+      python.version: '3.8.20'
+    Python39:
+      python.version: '3.9.25'
+    Python310x:
+      python.version: '3.10.22'
+    Python311x:
+      python.version: '3.11.18'
+    Python312x:
+      python.version: '3.12.16'
+    Python313x:
+      python.version: '3.13.18'
+    Python314x:
+      python.version: '3.14.10'
+    Python315x:
+      python.version: '3.15.2'
 steps:
 - task: UsePythonVersion@0
   inputs:
     versionSpec: '$(python.version)'
+    architecture: 'x64'
   displayName: 'Use Python $(python.version)'
 
 - script: |
