@@ -14,7 +14,7 @@ MEDIA_SIZE = 0x200
 class XciStream(BaseFile):
     def __init__(self, path=None, mode="wb", originalXciPath=None):
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        super(XciStream, self).__init__(path, mode)
+        super().__init__(path, mode)
         self.path = path
         self.f = open(path, "wb+")
         self.start = 0
@@ -102,7 +102,7 @@ class XciStream(BaseFile):
             self.seek(0)
             self.writeHeader()
 
-            super(XciStream, self).close()
+            super().close()
 
     def write(self, value, size=None):
         if size is not None:
@@ -153,7 +153,7 @@ class XciStream(BaseFile):
 
 class GamecardInfo(File):
     def __init__(self, file=None):
-        super(GamecardInfo, self).__init__()
+        super().__init__()
 
         self.firmwareVersion = 0
         self.accessControlFlags = 0
@@ -172,7 +172,7 @@ class GamecardInfo(File):
             self.open(file)
 
     def open(self, file, mode="rb", cryptoType=-1, cryptoKey=-1, cryptoCounter=-1):
-        super(GamecardInfo, self).open(file, mode, cryptoType, cryptoKey, cryptoCounter)
+        super().open(file, mode, cryptoType, cryptoKey, cryptoCounter)
         self.rewind()
         self.firmwareVersion = self.readInt64()
         self.accessControlFlags = self.readInt32()
@@ -205,7 +205,7 @@ class GamecardInfo(File):
 
 class GamecardCertificate(File):
     def __init__(self, file=None):
-        super(GamecardCertificate, self).__init__()
+        super().__init__()
         self.signature = b"\x00" * 0x100
         self.magic = b"\x00" * 0x4
         self.unknown1 = b"\x00" * 0x10
@@ -216,7 +216,7 @@ class GamecardCertificate(File):
             self.open(file)
 
     def open(self, file, mode="rb", cryptoType=-1, cryptoKey=-1, cryptoCounter=-1):
-        super(GamecardCertificate, self).open(
+        super().open(
             file, mode, cryptoType, cryptoKey, cryptoCounter
         )
         self.rewind()
@@ -236,7 +236,7 @@ class GamecardCertificate(File):
 
 class Xci(File):
     def __init__(self, file=None):
-        super(Xci, self).__init__()
+        super().__init__()
 
         self.headerOffset = 0x0
 
@@ -330,7 +330,7 @@ class Xci(File):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(Xci, self).open(
+        super().open(
             path, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
         if self.isFullXci():
@@ -373,7 +373,7 @@ class Xci(File):
     def printInfo(self, maxDepth=3, indent=0):
         tabs = "\t" * indent
         Print.info("\n%sXCI Archive\n" % (tabs))
-        super(Xci, self).printInfo(maxDepth, indent)
+        super().printInfo(maxDepth, indent)
 
         Print.info(tabs + "magic = " + str(self.magic))
         Print.info(tabs + "titleKekIndex = " + str(self.titleKekIndex))

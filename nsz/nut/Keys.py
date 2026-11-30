@@ -137,7 +137,7 @@ def unwrapAesWrappedTitlekey(wrappedKey, keyGeneration):
 
 def getKey(key):
     if key not in keys:
-        errorMsg = "{0} missing from {1}! This will lead to corrupted output.".format(
+        errorMsg = "{} missing from {}! This will lead to corrupted output.".format(
             key, loadedKeysFile
         )
         Print.error(700, errorMsg)
@@ -148,26 +148,26 @@ def getKey(key):
         if crc32_checksum[key] != foundKeyChecksum:
             Print.error(
                 701,
-                "{0} from {1} is invalid (crc32 mismatch)! This will lead to corrupted output.".format(
+                "{} from {} is invalid (crc32 mismatch)! This will lead to corrupted output.".format(
                     key, loadedKeysFile
                 ),
             )
-            raise IOError(
-                "{0} from {1} is invalid (crc32 mismatch)! This will lead to corrupted output.".format(
+            raise OSError(
+                "{} from {} is invalid (crc32 mismatch)! This will lead to corrupted output.".format(
                     key, loadedKeysFile
                 )
             )
     elif current_process().name == "MainProcess":
-        Print.info("Unconfirmed: crc32({0}) = {1}".format(key, foundKeyChecksum))
+        Print.info(f"Unconfirmed: crc32({key}) = {foundKeyChecksum}")
     return foundKey
 
 
 def getMasterKey(masterKeyIndex):
-    return getKey("master_key_{0:02x}".format(masterKeyIndex))
+    return getKey(f"master_key_{masterKeyIndex:02x}")
 
 
 def existsMasterKey(masterKeyIndex):
-    return "master_key_{0:02x}".format(masterKeyIndex) in keys
+    return f"master_key_{masterKeyIndex:02x}" in keys
 
 
 def getExistingMasterKeys():
@@ -238,13 +238,13 @@ def load(fileName):
                     aes_kek_generation_source,
                     aes_key_generation_source,
                 )
-                loaded_keys_revisions.append("master_key_{0:02x}".format(i))
+                loaded_keys_revisions.append(f"master_key_{i:02x}")
             except MissingKeyError as e:
                 # Print is handled in getKey
-                incorrect_keys_revisions.append("master_key_{0:02x}".format(i))
+                incorrect_keys_revisions.append(f"master_key_{i:02x}")
             except Exception as e:
                 Print.error(703, str(e))
-                incorrect_keys_revisions.append("master_key_{0:02x}".format(i))
+                incorrect_keys_revisions.append(f"master_key_{i:02x}")
 
         if incorrect_keys_revisions:
             keys_loaded = False

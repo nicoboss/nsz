@@ -1,7 +1,7 @@
 from multiprocessing import Value, Lock
 
 
-class Counter(object):
+class Counter:
     def __init__(self, manager, initval=0):
         self.val = Value("i", initval)
         self.lock = Lock()

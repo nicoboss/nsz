@@ -14,7 +14,7 @@ class DraggableScrollbar(GridLayout):
 
         # call the constructor of parent
         # if they are any graphics object, they will be added on our new canvas
-        super(DraggableScrollbar, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         self.cols = 2
         self.orientation = "lr-bt"
 

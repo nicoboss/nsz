@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 from pathlib import Path
 
@@ -114,7 +113,7 @@ def solidCompressTask(
                 )
                 continue
             if verifyArg:
-                Print.info("{0}".format(outFile), "VERIFY NSZ")
+                Print.info(f"{outFile}", "VERIFY NSZ")
                 try:
                     verify(
                         outFile,
@@ -126,8 +125,8 @@ def solidCompressTask(
                         pleaseNoPrint,
                     )
                 except VerificationException as e:
-                    Print.error(100, "[BAD VERIFY] {0}".format(outFile))
-                    Print.error(101, "[DELETE NSZ] {0}".format(outFile))
+                    Print.error(100, f"[BAD VERIFY] {outFile}")
+                    Print.error(101, f"[DELETE NSZ] {outFile}")
                     remove(outFile)
                     problemQueue.put(VerificationFailed(exception=e, in_file=filePath))
                     continue
@@ -156,7 +155,7 @@ def solidCompressTask(
             pleaseKillYourself.increment()
             break
         except BaseException as e:
-            Print.info("NUT exception: {0}".format(str(e)))
+            Print.info(f"NUT exception: {str(e)}")
             statusReport[id] = [0, 0, 1, "Failed"]
             problemQueue.put(
                 {
@@ -185,7 +184,7 @@ def compress(filePath, outputDir, args, work, amountOfTaskQueued):
         )
         assert outFile is not None
         if args.verify:
-            Print.info("{0}".format(outFile), "VERIFY NSZ")
+            Print.info(f"{outFile}", "VERIFY NSZ")
             try:
                 verify(
                     outFile,
@@ -195,8 +194,8 @@ def compress(filePath, outputDir, args, work, amountOfTaskQueued):
                     None if args.quick_verify else filePath,
                 )
             except VerificationException:
-                Print.error(100, "[BAD VERIFY] {0}".format(outFile))
-                Print.error(101, "[DELETE NSZ] {0}".format(outFile))
+                Print.error(100, f"[BAD VERIFY] {outFile}")
+                Print.error(101, f"[DELETE NSZ] {outFile}")
                 remove(outFile)
                 raise
     else:
@@ -273,7 +272,7 @@ def _get_args():
         configure_linux_gui_env()
         from nsz.gui.NSZ_GUI import launchGui
     except ImportError as e:
-        Print.info("Unable to load NSZ_GUI: {0}".format(str(e)))
+        Print.info(f"Unable to load NSZ_GUI: {str(e)}")
         Print.info("Proceeding in CLI mode.")
         ParseArguments.parse(args=["-h"])
         return None
@@ -312,7 +311,7 @@ def _resolve_output_folder(args):
     if not Path(argOutFolderToParse).is_dir():
         Print.error(
             103,
-            'Error: Output directory "{0}" does not exist!'.format(args.output),
+            f'Error: Output directory "{args.output}" does not exist!',
         )
         return None, False
     return Path(argOutFolderToParse).resolve(), True
@@ -321,7 +320,7 @@ def _resolve_output_folder(args):
 def _print_banner():
     leadingPadding = max(0, 13 - max(0, len(VERSION) - 3))
     Print.silly("")
-    Print.silly("{0}NSZ v{1}   ,;:;;,".format(" " * leadingPadding, VERSION))
+    Print.silly("{}NSZ v{}   ,;:;;,".format(" " * leadingPadding, VERSION))
     Print.silly("                       ;;;;;")
     Print.silly("               .=',    ;:;;:,")
     Print.silly("              /_', \"=. ';:;:;")
@@ -341,7 +340,7 @@ def _handle_extract(args, argOutFolder):
                 if argOutFolder
                 else filePath.parent.absolute().joinpath(filePath.stem)
             )
-            Print.info('Extracting "{0}" to {1}'.format(filePath_str, outFolder))
+            Print.info(f'Extracting "{filePath_str}" to {outFolder}')
             container = factory(filePath)
             container.open(filePath_str, "rb")
             if isXciXcz(filePath):
@@ -357,7 +356,7 @@ def _handle_extract(args, argOutFolder):
 
 
 def _handle_create(args):
-    Print.info('Creating "{0}"'.format(args.create))
+    Print.info(f'Creating "{args.create}"')
     nsp = Nsp.Nsp()
     nsp.path = args.create
     if not nsp.pack(args.file, args.fix_padding, args.overwrite):
@@ -500,8 +499,8 @@ def _print_compression_progress(parallelTasks, statusReport, bars, compressedSub
             bars[i].total = total // 1048576
         bars[i].count = compressedRead // 1048576
         compressedSubBars[i].count = float(compressedWritten)
-        bars[i].desc = "{0} Read   ".format(currentStep)
-        compressedSubBars[i].desc = "{0} Written".format(currentStep)
+        bars[i].desc = f"{currentStep} Read   "
+        compressedSubBars[i].desc = f"{currentStep} Written"
         bars[i].refresh()
         compressedSubBars[i].refresh()
 
@@ -644,7 +643,7 @@ def _handle_decompress(args, argOutFolder, targetDictNsz, targetDictXcz):
             except Keys.MissingKeyError:
                 raise
             except BaseException:
-                Print.error(105, "Error while decompressing file: {0}".format(filePath))
+                Print.error(105, f"Error while decompressing file: {filePath}")
                 err.append({"filename": filePath, "error": format_exc()})
                 Print.exception()
 
@@ -666,7 +665,7 @@ def _handle_verify(args):
             try:
                 if isGame(filePath):
                     Print.info(
-                        "[VERIFY {0}] {1}".format(
+                        "[VERIFY {}] {}".format(
                             getExtensionName(filePath), filePath.name
                         )
                     )
@@ -676,7 +675,7 @@ def _handle_verify(args):
             except Keys.MissingKeyError:
                 raise
             except BaseException:
-                Print.error(106, "Error while verifying file: {0}".format(filePath))
+                Print.error(106, f"Error while verifying file: {filePath}")
                 err.append({"filename": filePath, "error": format_exc()})
                 Print.exception()
 
@@ -700,10 +699,10 @@ def _report_errors():
     for e in err:
         if isinstance(e, VerificationFailed):
             Print.info(
-                "\033[0mError while processing {0}: {1}".format(e.in_file, e.exception)
+                f"\033[0mError while processing {e.in_file}: {e.exception}"
             )
         else:
-            Print.info("\033[0mError while processing {0}".format(e["filename"]))
+            Print.info("\033[0mError while processing {}".format(e["filename"]))
             Print.info(e["error"])
     return 1
 

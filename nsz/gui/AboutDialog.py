@@ -11,7 +11,7 @@ class AboutDialog(FloatLayout):
     cancel = ObjectProperty(None)
 
     def __init__(self, **kwargs):
-        super(AboutDialog, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         with open(getGuiPath("txt/license.txt")) as stream:
             self.ids.license_text.text = stream.read()
 

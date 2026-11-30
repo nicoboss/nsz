@@ -49,7 +49,7 @@ def decompress(
             else str(Path(outputDir).joinpath(Path(filePathNca).name))
         )
         Print.info(
-            "Decompressing %s -> %s" % (filePath, outPath), pleaseNoPrint=pleaseNoPrint
+            "Decompressing {} -> {}".format(filePath, outPath), pleaseNoPrint=pleaseNoPrint
         )
         inFile = None
         try:
@@ -69,13 +69,13 @@ def decompress(
                 fileNameHash = Path(filePath).stem.lower()
                 if hexHash[:32] == fileNameHash:
                     Print.info(
-                        "{0}".format(filePathNca),
+                        f"{filePathNca}",
                         "VERIFIED",
                         pleaseNoPrint=pleaseNoPrint,
                     )
                 else:
                     Print.info(
-                        "Filename starts with {0} but {1} was expected - hash verified failed!".format(
+                        "Filename starts with {} but {} was expected - hash verified failed!".format(
                             fileNameHash, hexHash[:32]
                         ),
                         "MISMATCH",
@@ -92,7 +92,7 @@ def decompress(
                 inFile.close()
     else:
         raise NotImplementedError(
-            "Can't decompress {0} as that file format isn't implemented!".format(
+            "Can't decompress {} as that file format isn't implemented!".format(
                 filePath
             )
         )
@@ -165,7 +165,7 @@ def __decompressContainer(
         barManager = enlighten.get_manager()
 
     for nspf in readContainer:
-        Print.info("{0}".format(nspf._path), "EXISTS", pleaseNoPrint=pleaseNoPrint)
+        Print.info(f"{nspf._path}", "EXISTS", pleaseNoPrint=pleaseNoPrint)
         if not nspf._path.endswith(".ncz"):
             verifyFile = nspf._path.endswith(".nca") and not nspf._path.endswith(
                 ".cnmt.nca"
@@ -183,7 +183,7 @@ def __decompressContainer(
                     # This ticket conditional was added to prevent the following exception from occurring when processing a ticketless dump file:
                     # NUT exception: Verification detected hash mismatch
                     Print.info(
-                        "{0}".format(nspf._path),
+                        f"{nspf._path}",
                         "TICKETLESS",
                         pleaseNoPrint=pleaseNoPrint,
                     )
@@ -238,18 +238,18 @@ def __decompressContainer(
             # This ticket conditional was added to prevent the following exception from occurring when processing a ticketless dump file:
             # NUT exception: Verification detected hash mismatch
             Print.info(
-                "{0}".format(nspf._path), "TICKETLESS", pleaseNoPrint=pleaseNoPrint
+                f"{nspf._path}", "TICKETLESS", pleaseNoPrint=pleaseNoPrint
             )
         else:
             if hexHash in fileHashes:
                 Print.info(hexHash, "NCA HASH", pleaseNoPrint=pleaseNoPrint)
                 Print.info(
-                    "{0}".format(nspf._path), "VERIFIED", pleaseNoPrint=pleaseNoPrint
+                    f"{nspf._path}", "VERIFIED", pleaseNoPrint=pleaseNoPrint
                 )
             else:
                 Print.info(hexHash, "NCA HASH", pleaseNoPrint=pleaseNoPrint)
                 Print.info(
-                    "{0}".format(nspf._path), "CORRUPTED", pleaseNoPrint=pleaseNoPrint
+                    f"{nspf._path}", "CORRUPTED", pleaseNoPrint=pleaseNoPrint
                 )
                 if raiseVerificationException:
                     raise VerificationException("Verification detected hash mismatch")
@@ -372,7 +372,7 @@ def __decompressNcz(
                 bar = barManager.counter(
                     position=2,
                     total=nspf.size // 1048576,
-                    desc="{0} Read   ".format(currentStep),
+                    desc=f"{currentStep} Read   ",
                     unit="MiB",
                     color="cyan",
                     bar_format=BAR_FMT,
@@ -380,7 +380,7 @@ def __decompressNcz(
                 writtenBar = barManager.counter(
                     position=1,
                     total=nca_size // 1048576,
-                    desc="{0} Written".format(currentStep),
+                    desc=f"{currentStep} Written",
                     unit="MiB",
                     color="green",
                     bar_format=BAR_FMT,
@@ -388,8 +388,8 @@ def __decompressNcz(
                 if barState is not None:
                     barState[0] = bar
                     barState[1] = writtenBar
-            bar.desc = "{0} Read   ".format(currentStep)
-            writtenBar.desc = "{0} Written".format(currentStep)
+            bar.desc = f"{currentStep} Read   "
+            writtenBar.desc = f"{currentStep} Written"
             bar.count = 0
             writtenBar.count = 0
             bar.refresh()
@@ -517,7 +517,7 @@ def __decompressNsz(
                 else str(Path(outputDir).joinpath(Path(filePathNsp).name))
             )
             Print.info(
-                "Decompressing %s -> %s" % (filePath, outPath),
+                "Decompressing {} -> {}".format(filePath, outPath),
                 pleaseNoPrint=pleaseNoPrint,
             )
             with Pfs0.Pfs0Stream(
@@ -670,7 +670,7 @@ def __decompressXcz(
             else str(Path(outputDir).joinpath(Path(filePathXci).name))
         )
         Print.info(
-            "Decompressing %s -> %s" % (filePath, outPath), pleaseNoPrint=pleaseNoPrint
+            "Decompressing {} -> {}".format(filePath, outPath), pleaseNoPrint=pleaseNoPrint
         )
         assert container.hfs0 is not None
         with Xci.XciStream(

@@ -16,25 +16,25 @@ CHUNK_SZ = 0x1000000
 def _validateSectionCryptoData(section, sourcePath):
     if not isinstance(section.cryptoKey, (bytes, bytearray)):
         raise ValueError(
-            "NCA cannot be compressed: missing title key for {0} (invalid section key).".format(
+            "NCA cannot be compressed: missing title key for {} (invalid section key).".format(
                 sourcePath
             )
         )
     if len(section.cryptoKey) != 0x10:
         raise ValueError(
-            "NCA cannot be compressed: invalid section key length for {0}.".format(
+            "NCA cannot be compressed: invalid section key length for {}.".format(
                 sourcePath
             )
         )
     if not isinstance(section.cryptoCounter, (bytes, bytearray)):
         raise ValueError(
-            "NCA cannot be compressed: invalid section counter for {0}.".format(
+            "NCA cannot be compressed: invalid section counter for {}.".format(
                 sourcePath
             )
         )
     if len(section.cryptoCounter) != 0x10:
         raise ValueError(
-            "NCA cannot be compressed: invalid section counter length for {0}.".format(
+            "NCA cannot be compressed: invalid section counter length for {}.".format(
                 sourcePath
             )
         )
@@ -96,7 +96,7 @@ def processContainer(
             if isinstance(nspf, Nca.Nca) and nspf.header is not None:
                 if nspf.header.contentType == Type.Content.DATA:
                     Print.info(
-                        "Delta fragment {0}".format(nspf._path),
+                        f"Delta fragment {nspf._path}",
                         "SKIPPED",
                         pleaseNoPrint=pleaseNoPrint,
                     )
@@ -237,7 +237,7 @@ def processContainer(
                     reportProgress(written, written)
 
                     Print.info(
-                        "Compressed {0}% {1} -> {2}  - {3}".format(
+                        "Compressed {}% {} -> {}  - {}".format(
                             written * 100 / nspf.size,
                             decompressedBytes,
                             written,
@@ -248,7 +248,7 @@ def processContainer(
                     writeContainer.resize(newFileName, written)
                     continue
             else:
-                Print.info("Skipping not packed {0}".format(nspf._path))
+                Print.info(f"Skipping not packed {nspf._path}")
 
         with writeContainer.add(nspf._path, nspf.size, pleaseNoPrint) as f:
             nspf.seek(0)

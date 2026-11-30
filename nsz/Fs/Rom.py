@@ -17,7 +17,7 @@ class Rom(BaseFs):
         cryptoKey=-1,
         cryptoCounter=-1,
     ):
-        super(Rom, self).__init__(
+        super().__init__(
             buffer, path, mode, cryptoType, cryptoKey, cryptoCounter
         )
         if buffer:
@@ -38,7 +38,7 @@ class Rom(BaseFs):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(Rom, self).open(
+        super().open(
             path, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
 
@@ -46,9 +46,9 @@ class Rom(BaseFs):
         tabs = "\t" * indent
         Print.info("\n%sRom" % (tabs))
         if self.ivfc:
-            Print.info("%sMagic = %s" % (tabs, self.ivfc.magic))
+            Print.info("{}Magic = {}".format(tabs, self.ivfc.magic))
             Print.info("%sLevels = %d" % (tabs, self.ivfc.numberLevels))
-            Print.info("%sHash = %s" % (tabs, hx(self.ivfc.hash).decode()))
+            Print.info("{}Hash = {}".format(tabs, hx(self.ivfc.hash).decode()))
             if self.ivfc.numberLevels < 16:
                 for i, level in enumerate(self.ivfc.levels):
                     Print.info("%sLevel%d offset = %d" % (tabs, i, level.offset))
@@ -61,4 +61,4 @@ class Rom(BaseFs):
         Print.info('%ssha = %s' % (tabs, sha256(level1).hexdigest()))
         Hex.dump(level1)
         """
-        super(Rom, self).printInfo(maxDepth, indent)
+        super().printInfo(maxDepth, indent)

@@ -63,7 +63,7 @@ class NcaHeader(File):
         self.sectionTables = []
         self.keys = []
 
-        super(NcaHeader, self).__init__(
+        super().__init__(
             path, mode, cryptoType, cryptoKey, cryptoCounter
         )
 
@@ -76,7 +76,7 @@ class NcaHeader(File):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(NcaHeader, self).open(
+        super().open(
             file, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
         self.rewind()
@@ -148,7 +148,7 @@ class NcaHeader(File):
                 )
             else:
                 raise MissingTitleKeyError(
-                    "Missing title key for rights-managed NCA titleId={0} rightsId={1}. "
+                    "Missing title key for rights-managed NCA titleId={} rightsId={}. "
                     "Add the title key and try again.".format(
                         titleRightsTitleId, self.rightsId.decode().upper()
                     )
@@ -176,7 +176,7 @@ class NcaHeader(File):
 
     def setKeyBlock(self, value):
         if len(value) != 0x40:
-            raise IOError("invalid keyblock size")
+            raise OSError("invalid keyblock size")
 
         self.seek(0x300)
         return self.write(value)
@@ -225,7 +225,7 @@ class Nca(File):
         self.header = None
         self.sectionFilesystems = []
         self.sections = []
-        super(Nca, self).__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
+        super().__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
 
     def __iter__(self):
         return self.sectionFilesystems.__iter__()
@@ -242,7 +242,7 @@ class Nca(File):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(Nca, self).open(
+        super().open(
             file, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
 
@@ -301,7 +301,7 @@ class Nca(File):
             f = self[0]["main"]
             f.seek(0x40)
             return hx(f.read(0x20)).decode("utf8").upper()
-        except IOError:
+        except OSError:
             pass
         except:
             raise
@@ -310,7 +310,7 @@ class Nca(File):
     def printInfo(self, maxDepth=3, indent=0):
         tabs = "\t" * indent
         Print.info("\n%sNCA Archive\n" % (tabs))
-        super(Nca, self).printInfo(maxDepth, indent)
+        super().printInfo(maxDepth, indent)
 
         Print.info(tabs + "magic = " + str(self.header.magic))
         Print.info(tabs + "titleId = " + str(self.header.titleId))

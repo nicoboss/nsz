@@ -99,7 +99,7 @@ def launchGui():
     kivyConfigPathObj = Path.home().joinpath(".kivy").joinpath("config.ini")
     if kivyConfigPathObj.exists():
         kivyConfigPath = str(kivyConfigPathObj)
-        with open(kivyConfigPath, "r", encoding="utf-8") as f:
+        with open(kivyConfigPath, encoding="utf-8") as f:
             lines = f.readlines()
         brokenKivyConfig = False
         for i, line in enumerate(lines):
@@ -121,7 +121,7 @@ class GUI(App):
     def run(self):
         patchKivyOpenGlExtensionDecode()
         LabelBase.register(DEFAULT_FONT, getGuiPath("fonts/MPLUS1p-Medium.ttf"))
-        super(GUI, self).run()
+        super().run()
         Window.close()
         if not self.rootWidget.hardExit:
             return arguments(self.config, self.rootWidget)
@@ -218,14 +218,14 @@ class GUI(App):
 
     def on_config_change(self, config, section, key, value):
         Logger.info(
-            "main.py: App.on_config_change: {0}, {1}, {2}, {3}".format(
+            "main.py: App.on_config_change: {}, {}, {}, {}".format(
                 config, section, key, value
             )
         )
 
     def close_settings(self, settings=None):
-        Logger.info("main.py: App.close_settings: {0}".format(settings))
-        super(GUI, self).close_settings(settings)
+        Logger.info(f"main.py: App.close_settings: {settings}")
+        super().close_settings(settings)
 
 
 class MySettingsWithTabbedPanel(SettingsWithTabbedPanel):
@@ -235,7 +235,7 @@ class MySettingsWithTabbedPanel(SettingsWithTabbedPanel):
     def on_config_change(self, config, section, key, value):
         Logger.info(
             "main.py: MySettingsWithTabbedPanel.on_config_change: "
-            "{0}, {1}, {2}, {3}".format(config, section, key, value)
+            "{}, {}, {}, {}".format(config, section, key, value)
         )
 
 

@@ -1,5 +1,5 @@
 def sortedFs(nca):
-    fs = [i for i in nca.sections]
+    fs = [*nca.sections]
     fs.sort(key=lambda x: x.offset)
     return fs
 

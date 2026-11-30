@@ -24,7 +24,7 @@ class Header(File):
         self.entryCount = 0
         self.reserved = None
         self.buffer = None
-        super(Header, self).__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
+        super().__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
 
     def open(
         self,
@@ -35,7 +35,7 @@ class Header(File):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(Header, self).open(
+        super().open(
             file, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
         self.rewind()
@@ -124,7 +124,7 @@ class BktrBucket:
 
 class BktrSubsectionBucket(BktrBucket):
     def __init__(self, f):
-        super(BktrSubsectionBucket, self).__init__(f)
+        super().__init__(f)
 
         for i in range(self.entryCount):
             self.entries.append(BktrSubsectionEntry(f))
@@ -132,10 +132,10 @@ class BktrSubsectionBucket(BktrBucket):
 
 class BktrRelocationBucket(BktrBucket):
     def __init__(self, f):
-        super(BktrRelocationBucket, self).__init__(f)
+        super().__init__(f)
 
         if self.entryCount > 0xFFFF:
-            raise IOError("Too many entries")
+            raise OSError("Too many entries")
 
         for i in range(self.entryCount):
             self.entries.append(BktrRelocationEntry(f))
@@ -152,7 +152,7 @@ class Bktr(Header):
         nca=None,
     ):
         self.basePhysicalOffsets = []
-        super(Bktr, self).__init__(
+        super().__init__(
             path, mode, cryptoType, cryptoKey, cryptoCounter, nca
         )
 
@@ -165,7 +165,7 @@ class Bktr(Header):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(Bktr, self).open(
+        super().open(
             file, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
 
@@ -201,7 +201,7 @@ class Bktr(Header):
         return last
 
     def printInfo(self, maxDepth=3, indent=0):
-        super(Bktr, self).printInfo(maxDepth, indent)
+        super().printInfo(maxDepth, indent)
         tabs = "\t" * indent
         Print.info("%sOffsets" % (tabs))
 
@@ -210,7 +210,7 @@ class Bktr(Header):
             i += 1
             if off == 0 and i != 1:
                 break
-            Print.info("%s %x" % (tabs, off))
+            Print.info("{} {:x}".format(tabs, off))
 
 
 class Bktr1(Bktr):
@@ -224,12 +224,12 @@ class Bktr1(Bktr):
         nca=None,
     ):
         self.buckets = []
-        super(Bktr1, self).__init__(
+        super().__init__(
             path, mode, cryptoType, cryptoKey, cryptoCounter, nca
         )
 
     def open(self, file=None, mode="rb", cryptoType=-1, cryptoKey=-1, cryptoCounter=-1):
-        super(Bktr1, self).open(file, mode, cryptoType, cryptoKey, cryptoCounter)
+        super().open(file, mode, cryptoType, cryptoKey, cryptoCounter)
 
         self.buckets = []
 
@@ -258,7 +258,7 @@ class Bktr1(Bktr):
         return entry
 
     def printInfo(self, maxDepth=3, indent=0):
-        super(Bktr1, self).printInfo(maxDepth, indent)
+        super().printInfo(maxDepth, indent)
 
         for bucket in self.buckets:
             bucket.printInfo(maxDepth, indent + 1)
@@ -275,12 +275,12 @@ class Bktr2(Bktr):
         nca=None,
     ):
         self.buckets = []
-        super(Bktr2, self).__init__(
+        super().__init__(
             path, mode, cryptoType, cryptoKey, cryptoCounter, nca
         )
 
     def open(self, file=None, mode="rb", cryptoType=-1, cryptoKey=-1, cryptoCounter=-1):
-        super(Bktr2, self).open(file, mode, cryptoType, cryptoKey, cryptoCounter)
+        super().open(file, mode, cryptoType, cryptoKey, cryptoCounter)
 
         self.buckets = []
 
@@ -314,7 +314,7 @@ class Bktr2(Bktr):
         return entries
 
     def printInfo(self, maxDepth=3, indent=0):
-        super(Bktr2, self).printInfo(maxDepth, indent)
+        super().printInfo(maxDepth, indent)
 
         for bucket in self.buckets:
             bucket.printInfo(maxDepth, indent + 1)

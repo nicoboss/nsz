@@ -23,7 +23,7 @@ class SelectableRecycleBoxLayout(
     touchedIndex = -1
 
     def __init__(self, **kwargs):
-        super(SelectableRecycleBoxLayout, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         self.unfocus_on_touch = False
 
     def keyboard_on_key_down(self, window, keycode, text, modifiers):
@@ -57,17 +57,17 @@ class SelectableLabel(RecycleDataViewBehavior, GridLayout):
         self.titleid = data["1"]
         self.version = data["2"]
         self.filesize_text = data["3"]
-        return super(SelectableLabel, self).refresh_view_attrs(rv, index, data)
+        return super().refresh_view_attrs(rv, index, data)
 
     def on_touch_down(self, touch):
-        if super(SelectableLabel, self).on_touch_down(touch):
+        if super().on_touch_down(touch):
             return True
         if self.collide_point(*touch.pos) and self.selectable:
             self.parent.touchedIndex = self.index
             return self.parent.select_with_touch(self.index, touch)
 
     def on_touch_move(self, touch):
-        if super(SelectableLabel, self).on_touch_move(touch):
+        if super().on_touch_move(touch):
             return True
         if (
             self.parent.touchedIndex != self.index
@@ -83,7 +83,7 @@ class SelectableLabel(RecycleDataViewBehavior, GridLayout):
 
 class RV(RecycleView):
     def __init__(self, items, **kwargs):
-        super(RV, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         self.refresh(items)
 
     def refresh(self, items):
@@ -102,9 +102,9 @@ class RV(RecycleView):
     def sizeof_fmt(self, num, suffix="B"):
         for unit in ["", "Ki", "Mi", "Gi", "Ti", "Pi", "Ei", "Zi"]:
             if abs(num) < 1024.0:
-                return "%3.1f %s%s" % (num, unit, suffix)
+                return "{:3.1f} {}{}".format(num, unit, suffix)
             num /= 1024.0
-        return "%.1f%s%s" % (num, "Yi", suffix)
+        return "{:.1f}{}{}".format(num, "Yi", suffix)
 
 
 class GameList(StackLayout):
@@ -114,7 +114,7 @@ class GameList(StackLayout):
 
     def __init__(self, **kwargs):
         Builder.load_file(getGuiPath("layout/GameList.kv"))
-        super(GameList, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         self.recycleView = RV([])
         self.draggableScrollbar = DraggableScrollbar(self.recycleView)
         self.add_widget(self.draggableScrollbar)
@@ -142,7 +142,7 @@ class GameList(StackLayout):
                             if extractedIdVersion is None:
                                 Print.error(
                                     1000,
-                                    'Failed to extract TitleID/Version from filename "{0}"'.format(Path(filepathStr).name)
+                                    f'Failed to extract TitleID/Version from filename "{Path(filepathStr).name}"'
                                 )
                                 extractedIdVersion = ("None", 0)
                             (titleIDExtracted, versionExtracted) = extractedIdVersion
@@ -166,7 +166,7 @@ class GameList(StackLayout):
                         if extractedIdVersion is None:
                             Print.error(
                                 1000,
-                                'Failed to extract TitleID/Version from filename "{0}"'.format(path.name)
+                                f'Failed to extract TitleID/Version from filename "{path.name}"'
                             )
                             extractedIdVersion = ("None", 0)
                         (titleIDExtracted, versionExtracted) = extractedIdVersion
@@ -180,11 +180,11 @@ class GameList(StackLayout):
                         )
                         self.refresh()
             else:
-                Print.warning("Warning: {0} isn't a file or folder!".format(fullPath))
+                Print.warning(f"Warning: {fullPath} isn't a file or folder!")
         except BaseException as e:
             Print.error(
                 1001,
-                "Error while adding {0} to gamelist: {1}".format(fullPath, str(e))
+                f"Error while adding {fullPath} to gamelist: {str(e)}"
             )
             Print.exception()
 

@@ -28,7 +28,7 @@ class HyperlinkLabel(ButtonBehavior, Label):
 
     def __init__(self, **kwargs):
         self._tooltip = None
-        super(HyperlinkLabel, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         Window.bind(mouse_pos=self.on_mouse_pos)
         self.fbind("tooltip", self._update_tooltip)
         self.fbind("url", self._update_text)
@@ -50,11 +50,11 @@ class HyperlinkLabel(ButtonBehavior, Label):
         if self.tooltip == "":
             self.tooltip = self.url
         if not self.url_mouseover:
-            self.text = "[u][color=#00FFFF][ref={0}][/ref]{1}[/color][/u]".format(
+            self.text = "[u][color=#00FFFF][ref={}][/ref]{}[/color][/u]".format(
                 self.url, self.url_text
             )
         else:
-            self.text = "[u][color=#FFFF00][ref={0}][/ref]{1}[/color][/u]".format(
+            self.text = "[u][color=#FFFF00][ref={}][/ref]{}[/color][/u]".format(
                 self.url, self.url_text
             )
 

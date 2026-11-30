@@ -52,7 +52,7 @@ class Nacp(File):
     def __init__(
         self, path=None, mode=None, cryptoType=-1, cryptoKey=-1, cryptoCounter=-1
     ):
-        super(Nacp, self).__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
+        super().__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
 
         self.languages = []
 
@@ -487,7 +487,7 @@ class Nacp(File):
     def printInfo(self, indent=0):
         tabs = "\t" * indent
         Print.info("\n%sNintendo Application Control Property (NACP)\n" % (tabs))
-        super(Nacp, self).printInfo(indent)
+        super().printInfo(indent)
 
         for i in range(15):
             if self.getName(i) == "":
@@ -498,33 +498,33 @@ class Nacp(File):
                     "  Language: "
                     + str(NacpLanguageType(i)).replace("NacpLanguageType.", "")
                 )
-                Print.info("  Name = {0}".format(self.getName(i)))
-                Print.info("  Publisher = {0}".format(self.getPublisher(i)))
+                Print.info(f"  Name = {self.getName(i)}")
+                Print.info(f"  Publisher = {self.getPublisher(i)}")
 
         if str(self.getIsbn()) == "":
             pass
         else:
-            Print.info("Isbn = {0}".format(str(self.getIsbn())))
+            Print.info(f"Isbn = {str(self.getIsbn())}")
 
         Print.info(
-            "AddOnContentRegistrationType = {0}".format(
+            "AddOnContentRegistrationType = {}".format(
                 str(self.getAddOnContentRegistrationType())
             )
         )
-        Print.info("StartupUserAccount = {0}".format(str(self.getStartupUserAccount())))
+        Print.info(f"StartupUserAccount = {str(self.getStartupUserAccount())}")
         Print.info(
-            "UserAccountSwitchLock = {0}".format(str(self.getUserAccountSwitchLock()))
+            f"UserAccountSwitchLock = {str(self.getUserAccountSwitchLock())}"
         )
-        Print.info("Attribute = {0}".format(str(self.getAttribute())))
-        Print.info("ParentalControl = {0}".format(str(self.getParentalControl())))
-        Print.info("Screenshot = {0}".format(str(self.getScreenshot())))
-        Print.info("VideoCapture = {0}".format(str(self.getVideoCapture())))
+        Print.info(f"Attribute = {str(self.getAttribute())}")
+        Print.info(f"ParentalControl = {str(self.getParentalControl())}")
+        Print.info(f"Screenshot = {str(self.getScreenshot())}")
+        Print.info(f"VideoCapture = {str(self.getVideoCapture())}")
         Print.info(
-            "DataLossConfirmation = {0}".format(str(self.getDataLossConfirmation()))
+            f"DataLossConfirmation = {str(self.getDataLossConfirmation())}"
         )
-        Print.info("PlayLogPolicy = {0}".format(str(self.getPlayLogPolicy())))
+        Print.info(f"PlayLogPolicy = {str(self.getPlayLogPolicy())}")
         Print.info(
-            "PresenceGroupId = 0x{0}".format(
+            "PresenceGroupId = 0x{}".format(
                 hex(self.getPresenceGroupId()).replace("0x", "").zfill(16)
             )
         )
@@ -538,38 +538,38 @@ class Nacp(File):
                     "  Organization: "
                     + str(OrganizationType(i)).replace("OrganizationType.", "")
                 )
-                Print.info("  Age = {0}".format(str(self.getRatingAge(i))))
+                Print.info(f"  Age = {str(self.getRatingAge(i))}")
 
-        Print.info("DisplayVersion = {0}".format(str(self.getDisplayVersion())))
+        Print.info(f"DisplayVersion = {str(self.getDisplayVersion())}")
         Print.info(
-            "AddOnContentBaseId = 0x{0}".format(
+            "AddOnContentBaseId = 0x{}".format(
                 hex(self.getAddOnContentBaseId()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "SaveDataOwnerId = 0x{0}".format(
+            "SaveDataOwnerId = 0x{}".format(
                 hex(self.getSaveDataOwnerId()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "UserAccountSaveDataSize = 0x{0}".format(
+            "UserAccountSaveDataSize = 0x{}".format(
                 hex(self.getUserAccountSaveDataSize()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "UserAccountSaveDataJournalSize = 0x{0}".format(
+            "UserAccountSaveDataJournalSize = 0x{}".format(
                 hex(self.getUserAccountSaveDataJournalSize())
                 .replace("0x", "")
                 .zfill(16)
             )
         )
         Print.info(
-            "DeviceSaveDataSize = 0x{0}".format(
+            "DeviceSaveDataSize = 0x{}".format(
                 hex(self.getDeviceSaveDataSize()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "DeviceSaveDataJournalSize = 0x{0}".format(
+            "DeviceSaveDataJournalSize = 0x{}".format(
                 hex(self.getDeviceSaveDataJournalSize()).replace("0x", "").zfill(16)
             )
         )
@@ -581,7 +581,7 @@ class Nacp(File):
             pass
         else:
             Print.info(
-                "BcatDeliveryCacheStorageSize = 0x{0}".format(
+                "BcatDeliveryCacheStorageSize = 0x{}".format(
                     hex(self.getBcatDeliveryCacheStorageSize())
                     .replace("0x", "")
                     .zfill(16)
@@ -597,21 +597,21 @@ class Nacp(File):
             )
 
         Print.info(
-            "LocalCommunicationId = 0x{0}".format(
+            "LocalCommunicationId = 0x{}".format(
                 hex(self.getLocalCommunicationId()).replace("0x", "").zfill(16)
             )
         )
         Print.info("LogoType = " + str(self.getLogoType()))
         Print.info("LogoHandling = " + str(self.getLogoHandling()))
         Print.info(
-            "RuntimeAddOnContentInstall = {0}".format(
+            "RuntimeAddOnContentInstall = {}".format(
                 str(self.getRuntimeAddOnContentInstall())
             )
         )
         Print.info("CrashReport = " + str(self.getCrashReport()))
         Print.info("Hdcp = " + str(self.getHdcp()))
         Print.info(
-            "SeedForPseudoDeviceId = 0x{0}".format(
+            "SeedForPseudoDeviceId = 0x{}".format(
                 hex(self.getSeedForPseudoDeviceId()).replace("0x", "").zfill(16)
             )
         )
@@ -624,74 +624,74 @@ class Nacp(File):
         elif str(self.getBcatPassphrase()) == "":
             pass
         else:
-            Print.info("BcatPassphrase = {0}".format(str(self.getBcatPassphrase())))
+            Print.info(f"BcatPassphrase = {str(self.getBcatPassphrase())}")
 
         Print.info(
-            "UserAccountSaveDataSizeMax = 0x{0}".format(
+            "UserAccountSaveDataSizeMax = 0x{}".format(
                 hex(self.getUserAccountSaveDataSizeMax()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "UserAccountSaveDataJournalSizeMax = 0x{0}".format(
+            "UserAccountSaveDataJournalSizeMax = 0x{}".format(
                 hex(self.getUserAccountSaveDataJournalSizeMax())
                 .replace("0x", "")
                 .zfill(16)
             )
         )
         Print.info(
-            "DeviceSaveDataSizeMax = 0x{0}".format(
+            "DeviceSaveDataSizeMax = 0x{}".format(
                 hex(self.getDeviceSaveDataSizeMax()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "DeviceSaveDataJournalSizeMax = 0x{0}".format(
+            "DeviceSaveDataJournalSizeMax = 0x{}".format(
                 hex(self.getDeviceSaveDataJournalSizeMax()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "TemporaryStorageSize = 0x{0}".format(
+            "TemporaryStorageSize = 0x{}".format(
                 hex(self.getTemporaryStorageSize()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "CacheStorageSize = 0x{0}".format(
+            "CacheStorageSize = 0x{}".format(
                 hex(self.getCacheStorageSize()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "CacheStorageJournalSize = 0x{0}".format(
+            "CacheStorageJournalSize = 0x{}".format(
                 hex(self.getCacheStorageJournalSize()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "CacheStorageDataAndJournalSizeMax = 0x{0}".format(
+            "CacheStorageDataAndJournalSizeMax = 0x{}".format(
                 hex(self.getCacheStorageDataAndJournalSizeMax())
                 .replace("0x", "")
                 .zfill(8)
             )
         )
         Print.info(
-            "CacheStorageIndexMax = 0x{0}".format(
+            "CacheStorageIndexMax = 0x{}".format(
                 hex(self.getCacheStorageIndexMax()).replace("0x", "").zfill(4)
             )
         )
         Print.info(
-            "PlayLogQueryableApplicationId = 0x{0}".format(
+            "PlayLogQueryableApplicationId = 0x{}".format(
                 hex(self.getPlayLogQueryableApplicationId()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "PlayLogQueryableApplicationId = 0x{0}".format(
+            "PlayLogQueryableApplicationId = 0x{}".format(
                 hex(self.getPlayLogQueryableApplicationId()).replace("0x", "").zfill(16)
             )
         )
         Print.info(
-            "PlayLogQueryCapability = {0}".format(str(self.getPlayLogQueryCapability()))
+            f"PlayLogQueryCapability = {str(self.getPlayLogQueryCapability())}"
         )
-        Print.info("Repair = {0}".format(str(self.getRepair())))
-        Print.info("ProgramIndex = {0}".format(str(self.getProgramIndex())))
+        Print.info(f"Repair = {str(self.getRepair())}")
+        Print.info(f"ProgramIndex = {str(self.getProgramIndex())}")
         Print.info(
-            "RequiredNetworkServiceLicenseOnLaunch = {0}".format(
+            "RequiredNetworkServiceLicenseOnLaunch = {}".format(
                 str(self.getRequiredNetworkServiceLicenseOnLaunch())
             )
         )

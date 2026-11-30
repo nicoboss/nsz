@@ -30,7 +30,7 @@ def factory(name):
         f = nsz.Fs.Ticket.Ticket()
     elif name.suffix == ".cnmt":
         f = nsz.Fs.Cnmt.Cnmt()
-    elif str(name) in set(["normal", "logo", "update", "secure"]):
+    elif str(name) in {"normal", "logo", "update", "secure"}:
         f = nsz.Fs.Hfs0.Hfs0(None)
     else:
         f = nsz.Fs.File.File()

@@ -14,7 +14,7 @@ MEDIA_SIZE = 0x200
 class Pfs0Stream(BaseFile):
     def __init__(self, headerSize, stringTableSize, path, mode="wb"):
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        super(Pfs0Stream, self).__init__(path, mode)
+        super().__init__(path, mode)
         self.headerSize = headerSize
         self._stringTableSize = stringTableSize
         self.files = []
@@ -30,7 +30,7 @@ class Pfs0Stream(BaseFile):
         self.close()
 
     def write(self, value, size=None):
-        super(Pfs0Stream, self).write(value, len(value))
+        super().write(value, len(value))
         self.written = True
         pos = self.tell()
         if pos > self.actualSize:
@@ -69,7 +69,7 @@ class Pfs0Stream(BaseFile):
         if self.isOpen():
             self.seek(0)
             self.write(self.getHeader())
-            super(Pfs0Stream, self).close()
+            super().close()
 
     # 0xff => 0x1, 0x100 => 0x20, 0x1ff => 0x1, 0x120 => 0x20
     def align0x20(self, n):
@@ -219,7 +219,7 @@ class Pfs0(BaseFs):
         cryptoKey=-1,
         cryptoCounter=-1,
     ):
-        super(Pfs0, self).__init__(
+        super().__init__(
             buffer, path, mode, cryptoType, cryptoKey, cryptoCounter
         )
 
@@ -260,7 +260,7 @@ class Pfs0(BaseFs):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(Pfs0, self).open(
+        super().open(
             path, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
         self.rewind()
@@ -271,7 +271,7 @@ class Pfs0(BaseFs):
 
         self.magic = self.read(4)
         if self.magic != b"PFS0":
-            raise IOError("Not a valid PFS0 partition " + str(self.magic))
+            raise OSError("Not a valid PFS0 partition " + str(self.magic))
 
         fileCount = self.readInt32()
         self._stringTableSize = self.readInt32()
@@ -337,9 +337,9 @@ class Pfs0(BaseFs):
         self.files.reverse()
 
     def getCnmt(self):
-        return super(Pfs0, self).getCnmt()
+        return super().getCnmt()
 
     def printInfo(self, maxDepth=3, indent=0):
         tabs = "\t" * indent
         Print.info("\n%sPFS0\n" % (tabs))
-        super(Pfs0, self).printInfo(maxDepth, indent)
+        super().printInfo(maxDepth, indent)
