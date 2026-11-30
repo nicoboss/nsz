@@ -66,7 +66,7 @@ def get_setup_kwargs():
         },
         "entry_points": {"console_scripts": ["nsz = nsz:main"]},
         "keywords": ["nsz", "xcz", "ncz", "nsp", "xci", "nca", "Switch"],
-        "python_requires": ">=3.6",
+        "python_requires": ">=3.7",
         "zip_safe": False,
         "include_package_data": True,
     }

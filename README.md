@@ -41,7 +41,7 @@ Mac systems are much more strict about which software is allowed to be ran on th
 
 ### Running from source
 
-Requires [Python 3.6+](https://www.python.org/downloads).
+Requires [Python 3.7+](https://www.python.org/downloads).
 
 This tool can be run from the [source code](https://github.com/nicoboss/nsz/archive/refs/heads/master.zip).
 
@@ -50,7 +50,7 @@ This tool can be run from the [source code](https://github.com/nicoboss/nsz/arch
 
 ### PIP Package
 
-Requires [Python 3.6+](https://www.python.org/downloads).
+Requires [Python 3.7+](https://www.python.org/downloads).
 
 Use the following command to install the console-only version:
 
