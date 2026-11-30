@@ -27,49 +27,41 @@ strategy:
       python.version: '3.13.17'
     Python314x:
       python.version: '3.14.10'
-    Python315x:
-      python.version: '3.15.2'
 steps:
 - task: UsePythonVersion@0
   inputs:
     versionSpec: '$(python.version)'
     architecture: 'x64'
   displayName: 'Use Python $(python.version)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - script: |
     python -m pip install --upgrade pip
     python -m pip install -r requirements.txt
   displayName: 'Install dependencies'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - script: |
     for %%d in (out nsz_solid_out nsz_block_out nsp_from_solid_out nsp_from_block_out) do (
       if exist "$(testDir)\%%d" rmdir /S /Q "$(testDir)\%%d"
     )
   displayName: 'Clean test outputs'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
     script: python nsz.py --info "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Show NSP info'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
     script: python nsz.py --verify "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Verify NSP'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
     script: python nsz.py --quick-verify "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Quick-verify NSP'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -78,7 +70,6 @@ steps:
       python nsz.py -C -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsz_solid\default" "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Test NSP solid compression (default level)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -87,7 +78,6 @@ steps:
       python nsz.py -D -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsp_from_solid\default" "$(testDir)\nsz_solid"
     failOnStderr: true
   displayName: 'Test NSZ solid decompression (default level)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -96,7 +86,6 @@ steps:
       python nsz.py -C -B -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsz_block\default" "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Test NSP block compression (default level)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -105,7 +94,6 @@ steps:
       python nsz.py -D -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsp_from_block\default" "$(testDir)\nsz_block"
     failOnStderr: true
   displayName: 'Test NSZ block decompression (default level)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -114,7 +102,6 @@ steps:
       python nsz.py -C --level 22 -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsz_solid\22" "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Test NSP solid compression (level 22)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -123,7 +110,6 @@ steps:
       python nsz.py -D -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsp_from_solid\22" "$(testDir)\out\nsz_solid\22"
     failOnStderr: true
   displayName: 'Test NSZ solid decompression (level 22)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -132,7 +118,6 @@ steps:
       python nsz.py -C --level 22 -B -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsz_block\22" "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Test NSP block compression (level 22)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -141,7 +126,6 @@ steps:
       python nsz.py -D -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsp_from_block\22" "$(testDir)\out\nsz_block\22"
     failOnStderr: true
   displayName: 'Test NSZ block decompression (level 22)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -150,7 +134,6 @@ steps:
       python nsz.py -C --long -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsz_solid\long" "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Test NSP solid compression (long)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -159,7 +142,6 @@ steps:
       python nsz.py -D -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsp_from_solid\long" "$(testDir)\out\nsz_solid\long"
     failOnStderr: true
   displayName: 'Test NSZ solid decompression (long)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -168,7 +150,6 @@ steps:
       python nsz.py -C --long -B -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsz_block\long" "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Test NSP block compression (long)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -177,7 +158,6 @@ steps:
       python nsz.py -D -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsp_from_block\long" "$(testDir)\out\nsz_block\long"
     failOnStderr: true
   displayName: 'Test NSZ block decompression (long)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -186,7 +166,6 @@ steps:
       python nsz.py -C --level 22 --long -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsz_solid\22long" "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Test NSP solid compression (level 22, long)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -195,7 +174,6 @@ steps:
       python nsz.py -D -V --keep -w -m 4 -t 4 -o "$(testDir)\out\nsp_from_solid\22long" "$(testDir)\out\nsz_solid\22long"
     failOnStderr: true
   displayName: 'Test NSZ solid decompression (level 22, long)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -204,7 +182,6 @@ steps:
       python nsz.py -C --quick-verify --keep -w -m 4 -t 4 -o "$(testDir)\out\nsz_solid\quick" "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Test NSP solid compression (quick-verify)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -213,7 +190,6 @@ steps:
       python nsz.py -C --quick-verify --keep --fix-padding -w -m 4 -t 4 -o "$(testDir)\out\nsz_solid\quickfixpadding" "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Test NSP solid compression (quick-verify, fix-padding)'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -222,7 +198,6 @@ steps:
       python nsz.py --extract -w -o "$(testDir)\out\nsp_extracted" "$(testDir)\nsp"
     failOnStderr: true
   displayName: 'Test NSP extraction'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - task: CmdLine@2
   inputs:
@@ -233,12 +208,10 @@ steps:
       )
     failOnStderr: true
   displayName: 'Test NSP creation'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
 
 - script: |
     for %%d in (out) do (
       if exist "$(testDir)\%%d" rmdir /S /Q "$(testDir)\%%d"
     )
   displayName: 'Re-clean test outputs'
-  continueOnError: ${{ eq(variables['python.version'], '3.15.2') }}
   condition: always()
