@@ -18,7 +18,7 @@ class OpenFileDialog(FloatLayout):
     buttonDown = "atlas://data/images/defaulttheme/button"
 
     def __init__(self, **kwargs):
-        super(OpenFileDialog, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         self.ids.filechooser.filters = self.filters
         drives = WinDrives.get_win_drives()
         if len(drives) == 0:

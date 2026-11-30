@@ -19,7 +19,7 @@ VERSION, GUI_VERSION = load_version_constants()
 
 def read_long_description():
     readme_path = Path(__file__).resolve().parent.joinpath("README.md")
-    with open(str(readme_path), "r", encoding="utf-8") as fh:
+    with open(str(readme_path), encoding="utf-8") as fh:
         return fh.read()
 
 

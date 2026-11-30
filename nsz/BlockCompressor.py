@@ -132,7 +132,7 @@ def blockCompressContainer(
         if not keep:
             if isinstance(nspf, Nca.Nca) and nspf.header is not None:
                 if nspf.header.contentType == Type.Content.DATA:
-                    Print.info("Delta fragment {0}".format(nspf._path), "SKIPPED")
+                    Print.info(f"Delta fragment {nspf._path}", "SKIPPED")
                     continue
         if (
             isinstance(nspf, Nca.Nca)
@@ -184,25 +184,25 @@ def blockCompressContainer(
                     i += 1
                     if not isinstance(fs.cryptoKey, (bytes, bytearray)):
                         raise ValueError(
-                            "NCA cannot be compressed: missing title key for {0} (invalid section key).".format(
+                            "NCA cannot be compressed: missing title key for {} (invalid section key).".format(
                                 nspf._path
                             )
                         )
                     if len(fs.cryptoKey) != 0x10:
                         raise ValueError(
-                            "NCA cannot be compressed: invalid section key length for {0}.".format(
+                            "NCA cannot be compressed: invalid section key length for {}.".format(
                                 nspf._path
                             )
                         )
                     if not isinstance(fs.cryptoCounter, (bytes, bytearray)):
                         raise ValueError(
-                            "NCA cannot be compressed: invalid section counter for {0}.".format(
+                            "NCA cannot be compressed: invalid section counter for {}.".format(
                                 nspf._path
                             )
                         )
                     if len(fs.cryptoCounter) != 0x10:
                         raise ValueError(
-                            "NCA cannot be compressed: invalid section counter length for {0}.".format(
+                            "NCA cannot be compressed: invalid section counter length for {}.".format(
                                 nspf._path
                             )
                         )
@@ -389,7 +389,7 @@ def blockCompressContainer(
                 writeContainer.resize(newFileName, written)
                 continue
             else:
-                Print.info("Skipping not packed {0}".format(nspf._path))
+                Print.info(f"Skipping not packed {nspf._path}")
         f = writeContainer.add(nspf._path, nspf.size)
         nspf.seek(0)
         while not nspf.eof():

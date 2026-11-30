@@ -29,7 +29,7 @@ class Nsp(Pfs0):
         self.fileModified = None
         self.extractedNcaMeta = False
 
-        super(Nsp, self).__init__(None, path, mode)
+        super().__init__(None, path, mode)
 
         if path:
             self.setPath(path)
@@ -65,7 +65,7 @@ class Nsp(Pfs0):
         split = line.split("|")
         for i, value in enumerate(split):
             if i >= len(map):
-                Print.info("Invalid map index: {0}, {1}".format(str(i), str(len(map))))
+                Print.info(f"Invalid map index: {str(i)}, {str(len(map))}")
                 continue
 
             i = str(map[i])
@@ -99,7 +99,7 @@ class Nsp(Pfs0):
 
     def title(self):
         if not self.titleId:
-            raise IOError("NSP no titleId set")
+            raise OSError("NSP no titleId set")
 
         if self.titleId in Titles.keys():
             return Titles.get(self.titleId)
@@ -225,7 +225,7 @@ class Nsp(Pfs0):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(Nsp, self).open(
+        super().open(
             path or self.path, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
 
@@ -259,12 +259,12 @@ class Nsp(Pfs0):
     def cnmt(self):
         for f in (f for f in self if f._path.endswith(".cnmt.nca")):
             return f
-        raise IOError("no cnmt in NSP")
+        raise OSError("no cnmt in NSP")
 
     def xml(self):
         for f in (f for f in self if f._path.endswith(".xml")):
             return f
-        raise IOError("no XML in NSP")
+        raise OSError("no XML in NSP")
 
     def hasDeltas(self):
         return b"DeltaFragment" in self.xml().read()
@@ -276,7 +276,7 @@ class Nsp(Pfs0):
             if f._path.endswith(".nca") and not f._path.endswith(".cnmt.nca")
         ):
             return f
-        raise IOError("no application in NSP")
+        raise OSError("no application in NSP")
 
     def isUnlockable(self):
         return (
@@ -291,7 +291,7 @@ class Nsp(Pfs0):
         # self.open('r+b')
 
         if not Titles.contains(self.titleId):
-            raise IOError("No title key found in database!")
+            raise OSError("No title key found in database!")
 
         self.ticket().setTitleKeyBlock(int(Titles.get(self.titleId).key, 16))
         Print.info("setting title key to " + Titles.get(self.titleId).key)
@@ -302,7 +302,7 @@ class Nsp(Pfs0):
 
     def setMasterKeyRev(self, newMasterKeyRev):
         if not Titles.contains(self.titleId):
-            raise IOError("No title key found in database! " + self.titleId)
+            raise OSError("No title key found in database! " + self.titleId)
 
         ticket = self.ticket()
         masterKeyRev = ticket.getMasterKeyRevision()
@@ -315,7 +315,7 @@ class Nsp(Pfs0):
         rightsId = ticket.getRightsId()
 
         if rightsId != 0:
-            raise IOError("please remove titlerights first")
+            raise OSError("please remove titlerights first")
 
         if (
             newMasterKeyRev is None and rightsId == 0
@@ -332,7 +332,7 @@ class Nsp(Pfs0):
             if isinstance(nca, Nca):
                 if nca.header.getCryptoType2() != masterKeyRev:
                     pass
-                    raise IOError("Mismatched masterKeyRevs!")
+                    raise OSError("Mismatched masterKeyRevs!")
 
         ticket.setMasterKeyRevision(newMasterKeyRev)
         ticket.setRightsId(
@@ -395,7 +395,7 @@ class Nsp(Pfs0):
 
     def removeTitleRights(self):
         if not Titles.contains(self.titleId):
-            raise IOError("No title key found in database! " + self.titleId)
+            raise OSError("No title key found in database! " + self.titleId)
 
         ticket = self.ticket()
         masterKeyRev = ticket.getMasterKeyRevision()
@@ -413,7 +413,7 @@ class Nsp(Pfs0):
             if isinstance(nca, Nca):
                 if nca.header.getCryptoType2() != masterKeyRev:
                     pass
-                    raise IOError("Mismatched masterKeyRevs!")
+                    raise OSError("Mismatched masterKeyRevs!")
 
         ticket.setRightsId(0)
 
@@ -458,7 +458,7 @@ class Nsp(Pfs0):
             return False
 
         if os.path.isdir(self.path):
-            Print.error(602, 'Error: Output path "{0}" is a directory!'.format(self.path))
+            Print.error(602, f'Error: Output path "{self.path}" is a directory!')
             return False
 
         Print.info("\tRepacking to NSP...")
@@ -548,7 +548,7 @@ class Nsp(Pfs0):
             hash = str(f.sha256())
 
             if hash[0:16] != str(f._path)[0:16]:
-                Print.error(600, "BAD HASH %s = %s" % (str(f._path), str(f.sha256())))
+                Print.error(600, "BAD HASH {} = {}".format(str(f._path), str(f.sha256())))
                 success = False
 
         return success

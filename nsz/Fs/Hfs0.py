@@ -14,7 +14,7 @@ MEDIA_SIZE = 0x200
 
 class Hfs0Stream(BaseFile):
     def __init__(self, f, mode="wb"):
-        super(Hfs0Stream, self).__init__(f, mode)
+        super().__init__(f, mode)
         self.headerSize = 0x8000
         self.files = []
         self.actualSize = 0
@@ -29,7 +29,7 @@ class Hfs0Stream(BaseFile):
         self.close()
 
     def write(self, value, size=None):
-        super(Hfs0Stream, self).write(value, len(value))
+        super().write(value, len(value))
         self.written = True
         pos = self.tell()
         if pos > self.actualSize:
@@ -71,7 +71,7 @@ class Hfs0Stream(BaseFile):
         if self.isOpen():
             self.seek(0)
             self.write(self.getHeader())
-            super(Hfs0Stream, self).close()
+            super().close()
 
     def updateHashHeader(self):
         pass
@@ -116,7 +116,7 @@ class Hfs0(Pfs0):
         cryptoKey=-1,
         cryptoCounter=-1,
     ):
-        super(Hfs0, self).__init__(
+        super().__init__(
             buffer, path, mode, cryptoType, cryptoKey, cryptoCounter
         )
 
@@ -136,7 +136,7 @@ class Hfs0(Pfs0):
 
         self.magic = self.read(0x4)
         if self.magic != b"HFS0":
-            raise IOError(
+            raise OSError(
                 "Not a valid HFS0 partition %s @ %x"
                 % (str(self.magic), self.tellAbsolute() - 4)
             )

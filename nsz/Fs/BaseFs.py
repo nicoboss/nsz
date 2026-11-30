@@ -64,7 +64,7 @@ class BaseFs(File):
             self.bktr1Buffer = None
             self.bktr2Buffer = None
 
-        super(BaseFs, self).__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
+        super().__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
 
     def __getitem__(self, key):
         if isinstance(key, str):
@@ -76,7 +76,7 @@ class BaseFs(File):
         elif isinstance(key, int):
             return self.files[key]
 
-        raise IOError("FS File Not Found")
+        raise OSError("FS File Not Found")
 
     def getEncryptionSections(self):
         sections = []
@@ -147,7 +147,7 @@ class BaseFs(File):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(BaseFs, self).open(
+        super().open(
             path, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
 
@@ -157,7 +157,7 @@ class BaseFs(File):
                     MemoryFile(self.bktr1Buffer), "rb", nca=self
                 )
             except BaseException as e:
-                Print.info("bktr reloc exception: {0}".format(str(e)))
+                Print.info(f"bktr reloc exception: {str(e)}")
 
         if self.bktr2Buffer:
             try:
@@ -165,7 +165,7 @@ class BaseFs(File):
                     MemoryFile(self.bktr2Buffer), "rb", nca=self
                 )
             except BaseException as e:
-                Print.info("bktr subsection exception: {0}".format(str(e)))
+                Print.info(f"bktr subsection exception: {str(e)}")
 
     def bktrRead(self, size=None, direct=False):
         self.cryptoOffset = 0
@@ -188,7 +188,7 @@ class BaseFs(File):
         # else:
         # Print.info('unknown offset = %x' % self.tell())
 
-        return super(BaseFs, self).read(size, direct)
+        return super().read(size, direct)
 
     def read(self, size=None, direct=False):
         """
@@ -197,7 +197,7 @@ class BaseFs(File):
         else:
                 return super(BaseFs, self).read(size, direct)
         """
-        return super(BaseFs, self).read(size, direct)
+        return super().read(size, direct)
 
     def getCnmt(self):
         for f in self:
@@ -219,13 +219,13 @@ class BaseFs(File):
         if self.cryptoKey:
             Print.info(f"{tabs}cryptoKey = {hx(self.cryptoKey)}")
 
-        Print.info("\n%s\t%s\n" % (tabs, "*" * 64))
+        Print.info("\n{}\t{}\n".format(tabs, "*" * 64))
         Print.info("\n%s\tFiles:\n" % (tabs))
 
         if indent + 1 < maxDepth:
             for f in self:
                 f.printInfo(maxDepth, indent + 1)
-                Print.info("\n%s\t%s\n" % (tabs, "*" * 64))
+                Print.info("\n{}\t{}\n".format(tabs, "*" * 64))
 
         if self.bktrRelocation:
             self.bktrRelocation.printInfo(maxDepth, indent + 1)

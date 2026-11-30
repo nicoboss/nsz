@@ -141,7 +141,7 @@ class BaseFile:
 
     def seek(self, offset, from_what=0):
         if not self.isOpen():
-            raise IOError("Trying to seek on closed file")
+            raise OSError("Trying to seek on closed file")
 
         if from_what == 0:
             # seek from beginning
@@ -203,7 +203,7 @@ class BaseFile:
                 self.cryptoType = nsz.Fs.Type.Crypto.XTS
 
                 if self.size < 1 or self.size > 0xFFFFFF:
-                    raise IOError("AESXTS Block too large or small")
+                    raise OSError("AESXTS Block too large or small")
 
                 self.rewind()
                 self.enableBufferedIO(self.size, 0x10)
@@ -239,7 +239,7 @@ class BaseFile:
                 self.f = path
                 self.size = path.size
             else:
-                raise IOError("Invalid file parameter")
+                raise OSError("Invalid file parameter")
 
         self.setupCrypto(cryptoType, cryptoKey, cryptoCounter)
 
@@ -323,7 +323,7 @@ class BufferedFile(BaseFile):
     def __init__(
         self, path=None, mode=None, cryptoType=-1, cryptoKey=-1, cryptoCounter=-1
     ):
-        super(BufferedFile, self).__init__(
+        super().__init__(
             path, mode, cryptoType, cryptoKey, cryptoCounter
         )
 
@@ -356,11 +356,11 @@ class BufferedFile(BaseFile):
                 pageReadSize = self.size - self._bufferOffset
 
             # Print.info('disk read %s\t\t: absolutePos %x, relativePos = %x, bufferOffset = %x, align = %x, size = %x, pageReadSize = %x, bufferSize = %x' % (self.__class__.__name__, self.tellAbsolute(), self._relativePos, self._bufferOffset, self._bufferAlign, size, pageReadSize, self._bufferSize))
-            super(BufferedFile, self).seek(self._bufferOffset)
-            self._buffer = super(BufferedFile, self).read(pageReadSize)
+            super().seek(self._bufferOffset)
+            self._buffer = super().read(pageReadSize)
             self.pageRefreshed()
             if len(self._buffer) == 0:
-                raise IOError("read returned empty " + hex(self.tellAbsolute()))
+                raise OSError("read returned empty " + hex(self.tellAbsolute()))
 
         offset = self._relativePos - self._bufferOffset
         r = self._buffer[offset : offset + size]
@@ -397,8 +397,8 @@ class BufferedFile(BaseFile):
         if self.f is not None and self._buffer is not None and self._bufferDirty:
             # Print.info('writing dirty page')
             # Hex.dump(self._buffer)
-            super(BufferedFile, self).seek(self._bufferOffset)
-            super(BufferedFile, self).write(self.getPageFlushBuffer(self._buffer))
+            super().seek(self._bufferOffset)
+            super().write(self.getPageFlushBuffer(self._buffer))
             self._bufferDirty = False
 
     def getPageFlushBuffer(self, buffer):
@@ -414,7 +414,7 @@ class BufferedFile(BaseFile):
     def flush(self):
         if self.f:
             self.flushBuffer()
-            super(BufferedFile, self).flush()
+            super().flush()
 
     def pageRefreshed(self):
         pass
@@ -425,11 +425,11 @@ class BufferedFile(BaseFile):
     def close(self):
         self.flushBuffer()
         if BufferedFile:
-            super(BufferedFile, self).close()
+            super().close()
 
     def seek(self, offset, from_what=0):
         if not self.isOpen():
-            raise IOError("Trying to seek on closed file")
+            raise OSError("Trying to seek on closed file")
 
         f = self.f
 
@@ -461,7 +461,7 @@ class File(BufferedFile):
     def __init__(
         self, path=None, mode=None, cryptoType=-1, cryptoKey=-1, cryptoCounter=-1
     ):
-        super(File, self).__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
+        super().__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
 
     def pageRefreshed(self):
         if self.crypto:
@@ -482,7 +482,7 @@ class MemoryFile(File):
     def __init__(
         self, buffer, cryptoType=-1, cryptoKey=-1, cryptoCounter=-1, offset=None
     ):
-        super(MemoryFile, self).__init__()
+        super().__init__()
         self._bufferOffset = offset or self._bufferOffset
         self.buffer = buffer
         self.size = len(buffer)
@@ -538,7 +538,7 @@ class CryptoFile(BufferedFile):
     def __init__(
         self, path=None, mode=None, cryptoType=-1, cryptoKey=-1, cryptoCounter=-1
     ):
-        super(CryptoFile, self).__init__(
+        super().__init__(
             path, mode, cryptoType, cryptoKey, cryptoCounter
         )
 
@@ -547,14 +547,14 @@ class CryptoFile(BufferedFile):
         return self._buffer
 
     def read2(self, size=None, direct=False):
-        return self.crypto.decrypt(super(CryptoFile, self).read(size))
+        return self.crypto.decrypt(super().read(size))
 
 
 class AesXtsFile(CryptoFile):
     def __init__(
         self, path=None, mode=None, cryptoType=-1, cryptoKey=-1, cryptoCounter=-1
     ):
-        super(AesXtsFile, self).__init__(
+        super().__init__(
             path, mode, cryptoType, cryptoKey, cryptoCounter
         )
 
@@ -563,6 +563,6 @@ class AesCtrFile(CryptoFile):
     def __init__(
         self, path=None, mode=None, cryptoType=-1, cryptoKey=-1, cryptoCounter=-1
     ):
-        super(AesCtrFile, self).__init__(
+        super().__init__(
             path, mode, cryptoType, cryptoKey, cryptoCounter
         )

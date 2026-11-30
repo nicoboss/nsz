@@ -78,14 +78,14 @@ def CreateTargetDict(targetFolder, args, extension, filesAtTarget=None, alreadyE
                 or filePath.suffix == ".nspz"
                 or filePath.suffix == ".nsx"
             ) and (extension is None or filePath.suffix == extension):
-                Print.info("{0}".format(filePath), "CHECKING")
-                Print.info("Extracting TitleID/Version from {0}".format(filePath.name), "EXTRACT")
+                Print.info(f"{filePath}", "CHECKING")
+                Print.info(f"Extracting TitleID/Version from {filePath.name}", "EXTRACT")
                 filesAtTarget[filePath.name.lower()] = filePath_str
                 extractedIdVersion = ExtractTitleIDAndVersion(filePath, args)
                 if extractedIdVersion is None:
                     Print.error(
                         300,
-                        'Failed to extract TitleID/Version from both filename "{0}" and Cnmt - Outdated keys.txt?'.format(
+                        'Failed to extract TitleID/Version from both filename "{}" and Cnmt - Outdated keys.txt?'.format(
                             Path(filePath).name
                         ),
                     )
@@ -99,7 +99,7 @@ def CreateTargetDict(targetFolder, args, extension, filesAtTarget=None, alreadyE
                 else:
                     titleIDEntry[version].append(filePath_str)
                 alreadyExists[titleID] = titleIDEntry
-                Print.info("TitleId: {0} Version: {1}".format(titleID, version), "FOUND")
+                Print.info(f"TitleId: {titleID} Version: {version}", "FOUND")
         except BaseException as e:
             Print.info("")
             Print.exception()
@@ -113,7 +113,7 @@ def AllowedToWriteOutfile(filePath, targetFileExtension, targetDict, args):
     if extractedIdVersion is None:
         Print.error(
             300,
-            'Failed to extract TitleID/Version from both filename "{0}" and Cnmt - Outdated keys.txt?'.format(
+            'Failed to extract TitleID/Version from both filename "{}" and Cnmt - Outdated keys.txt?'.format(
                 Path(filePath).name
             ),
         )
@@ -146,7 +146,7 @@ def AllowedToWriteOutfile(filePath, targetFileExtension, targetDict, args):
                     newerVersionEntry = versionEntry
         if newerVersionEntry is not None:
             Print.warning(
-                "{0} with a the same ID and newer version already exists in the output directory.\n"
+                "{} with a the same ID and newer version already exists in the output directory.\n"
                 "If you want to process it do not use --rm-old-version!".format(
                     titleIDEntry[newerVersionEntry]
                 )
@@ -155,13 +155,13 @@ def AllowedToWriteOutfile(filePath, targetFileExtension, targetDict, args):
 
         for versionEntry in DuplicateEntriesToDelete:
             for delFilePath in titleIDEntry[versionEntry]:
-                Print.info("Delete duplicate: {0}".format(delFilePath))
+                Print.info(f"Delete duplicate: {delFilePath}")
                 remove(delFilePath)
                 del filesAtTarget[Path(delFilePath).name.lower()]
             del titleIDEntry[versionEntry]
         for versionEntry in OutdatedEntriesToDelete:
             for delFilePath in titleIDEntry[versionEntry]:
-                Print.info("Delete outdated version: {0}".format(delFilePath))
+                Print.info(f"Delete outdated version: {delFilePath}")
                 remove(delFilePath)
                 del filesAtTarget[Path(delFilePath).name.lower()]
             del titleIDEntry[versionEntry]
@@ -192,11 +192,11 @@ def delete_source_file(source_file_path, outFolder):
     if filePath.exists():
         resultFile = Path(targetExtension(outFolder.joinpath(filePath.name)))
         if resultFile.exists():
-            Print.info("Source file {0}".format(source_file_path), "DELETING")
+            Print.info(f"Source file {source_file_path}", "DELETING")
             remove(source_file_path)
         else:
             Print.warning(
                 "[WARNING]    Skipped deleting source file because target file doesn't exist"
             )
     else:
-        Print.warning("[WARNING]    {0} was already removed.".format(source_file_path))
+        Print.warning(f"[WARNING]    {source_file_path} was already removed.")

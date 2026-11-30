@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 from sys import argv
 from pathlib import Path
@@ -145,10 +144,10 @@ if __name__ == "__main__":
             written, hexHash = __decompressNcz(nspf, f)
             fileNameHash = Path(argv[1]).stem.lower()
             if hexHash[:32] == fileNameHash:
-                Print.info("{0}".format(Path(argv[2]).name), "VERIFIED")
+                Print.info(f"{Path(argv[2]).name}", "VERIFIED")
             else:
                 Print.info(
-                    "Filename starts with {0} but {1} was expected - hash verified failed!".format(
+                    "Filename starts with {} but {} was expected - hash verified failed!".format(
                         fileNameHash, hexHash[:32]
                     ),
                     "MISMATCH",

@@ -1,4 +1,4 @@
-class Counter(object):
+class Counter:
     def __init__(self, manager, initval=0):
         self.val = manager.Value("i", initval)
         self.lock = manager.Lock()

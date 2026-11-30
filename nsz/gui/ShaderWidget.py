@@ -16,7 +16,7 @@ class ShaderWidget(FloatLayout):
 
         # call the constructor of parent
         # if they are any graphics object, they will be added on our new canvas
-        super(ShaderWidget, self).__init__(**kwargs)
+        super().__init__(**kwargs)
 
         # We'll update our glsl variables in a clock
         Clock.schedule_interval(self.update_glsl, 1 / 60.0)

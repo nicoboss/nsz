@@ -21,7 +21,7 @@ class Ivfc(File):
         self.numberLevels = None
         self.levels = []
         self.hash = None
-        super(Ivfc, self).__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
+        super().__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
 
     def open(
         self,
@@ -32,7 +32,7 @@ class Ivfc(File):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(Ivfc, self).open(
+        super().open(
             file, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
         self.rewind()

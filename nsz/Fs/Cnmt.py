@@ -27,7 +27,7 @@ class Cnmt(File):
     def __init__(
         self, path=None, mode=None, cryptoType=-1, cryptoKey=-1, cryptoCounter=-1
     ):
-        super(Cnmt, self).__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
+        super().__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
 
         self.titleId = None
         self.version = None
@@ -47,7 +47,7 @@ class Cnmt(File):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(Cnmt, self).open(
+        super().open(
             file, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
         self.rewind()
@@ -75,10 +75,10 @@ class Cnmt(File):
     def printInfo(self, maxDepth=3, indent=0):
         tabs = "\t" * indent
         Print.info("\n%sCnmt\n" % (tabs))
-        Print.info("%stitleId = %s" % (tabs, self.titleId))
-        Print.info("%sversion = %x" % (tabs, self.version))
-        Print.info("%stitleType = %x" % (tabs, self.titleType))
+        Print.info("{}titleId = {}".format(tabs, self.titleId))
+        Print.info("{}version = {:x}".format(tabs, self.version))
+        Print.info("{}titleType = {:x}".format(tabs, self.titleType))
 
         for i in self.contentEntries:
-            Print.info("%s\tncaId = %s,  type = %x" % (tabs, i.ncaId, i.type))
-        super(Cnmt, self).printInfo(maxDepth, indent)
+            Print.info("{}\tncaId = {},  type = {:x}".format(tabs, i.ncaId, i.type))
+        super().printInfo(maxDepth, indent)

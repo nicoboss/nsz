@@ -28,7 +28,7 @@ class RootWidget(FloatLayout):
 
     def __init__(self, gameList, **kwargs):
         Builder.load_file(getGuiPath("layout/RootWidget.kv"))
-        super(RootWidget, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         self.ids.inFilesLayout.add_widget(gameList)
         self.gameList = gameList
 
@@ -104,7 +104,7 @@ class RootWidget(FloatLayout):
     def setOutputFileFolder(self, path, filename):
         selected_path = filename[0] if len(filename) > 0 else path
         self.output = selected_path
-        Print.info("Set --output to {0}".format(self.output))
+        Print.info(f"Set --output to {self.output}")
         self.dismissPopup()
 
     def showAboutDialog(self):

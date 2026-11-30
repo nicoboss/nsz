@@ -9,7 +9,7 @@ class Ticket(File):
     def __init__(
         self, path=None, mode=None, cryptoType=-1, cryptoKey=-1, cryptoCounter=-1
     ):
-        super(Ticket, self).__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
+        super().__init__(path, mode, cryptoType, cryptoKey, cryptoCounter)
 
         self.signatureType = None
         self.signature = None
@@ -40,7 +40,7 @@ class Ticket(File):
         cryptoCounter=-1,
         meta_only=False,
     ):
-        super(Ticket, self).open(
+        super().open(
             file, mode, cryptoType, cryptoKey, cryptoCounter, meta_only
         )
         self.rewind()
@@ -48,7 +48,7 @@ class Ticket(File):
         try:
             self.signatureType = Fs.Type.TicketSignature(self.signatureType)
         except ValueError:
-            raise IOError("Invalid ticket format")
+            raise OSError("Invalid ticket format")
 
         self.signaturePadding = 0x40 - (
             (self.signatureSizes[self.signatureType] + 4) % 0x40
@@ -213,14 +213,14 @@ class Ticket(File):
         masterKeyRevision = self.getMasterKeyRevision()
 
         Print.info("\n%sTicket\n" % (tabs))
-        super(Ticket, self).printInfo(maxDepth, indent)
+        super().printInfo(maxDepth, indent)
         Print.info(tabs + "signatureType = " + str(self.signatureType))
         Print.info(tabs + "keyType = " + str(self.keyType))
         Print.info(
             tabs
             + "masterKeyRev = "
             + str(masterKeyRevision)
-            + " (master_key_{0:02x})".format(masterKeyRevision - 1)
+            + f" (master_key_{masterKeyRevision - 1:02x})"
         )
         Print.info(tabs + "ticketId = " + str(self.ticketId))
         Print.info(tabs + "deviceId = " + str(self.deviceId))
