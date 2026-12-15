@@ -1,6 +1,7 @@
 from nsz.Fs.File import BaseFile
 from nsz.Fs.Ticket import Ticket
 from hashlib import sha256
+from struct import Struct, unpack
 from nsz import Fs
 import os
 from pathlib import Path
@@ -210,6 +211,9 @@ class Pfs0VerifyStream:
 
 
 class Pfs0(BaseFs):
+    ENTRY_NAME_LENGTH_MAX = 0x300 # Bytes, excluding the terminating NUL
+    _entryFormat = Struct("<QQI4x")
+
     def __init__(
         self,
         buffer,
@@ -251,6 +255,40 @@ class Pfs0(BaseFs):
     def getFirstFileOffset(self):
         return self.files[0].offset
 
+    def _readEntries(self):
+        # Both formats store byte offsets into a separate UTF-8 name table
+        if self.size < 0x10:
+            raise OSError(f"Truncated {self.magic!r} header")
+        fileCount, self._stringTableSize = unpack("<II", self.read(8))
+        entrySize = self._entryFormat.size
+        tableStart = 0x10 + entrySize * fileCount
+        self._headerSize = tableStart + self._stringTableSize
+        if self._headerSize > self.size:
+            raise OSError(f"{self.magic!r} tables exceed partition size")
+
+        for i in reversed(range(fileCount)):
+            self.seek(0x10 + i * entrySize)
+            entry = self._entryFormat.unpack(self.read(entrySize))
+            offset, size, nameOffset = entry[:3]
+            if offset + size > self.size - self._headerSize:
+                raise OSError(f"{self.magic!r} entry {i} exceeds partition size")
+            if nameOffset >= self._stringTableSize:
+                raise OSError(f"Invalid name offset in {self.magic!r} entry {i}")
+
+            self.seek(tableStart + nameOffset)
+            remaining = self._stringTableSize - nameOffset
+            readSize = min(remaining, self.ENTRY_NAME_LENGTH_MAX + 1)
+            raw = self.read(readSize).partition(b"\0")[0]
+            if len(raw) > self.ENTRY_NAME_LENGTH_MAX:
+                raise OSError(f"Name too long in {self.magic!r} entry {i}")
+            try:
+                name = raw.decode("utf-8")
+            except UnicodeDecodeError as error:
+                raise OSError(f"Invalid UTF-8 in {self.magic!r} entry {i}") from error
+            if not name:
+                raise OSError(f"Empty name in {self.magic!r} entry {i}")
+            yield offset, size, name, entry[3:]
+
     def open(
         self,
         path=None,
@@ -273,33 +311,9 @@ class Pfs0(BaseFs):
         if self.magic != b"PFS0":
             raise OSError("Not a valid PFS0 partition " + str(self.magic))
 
-        fileCount = self.readInt32()
-        self._stringTableSize = self.readInt32()
-        self.readInt32()  # junk data
-
-        self.seek(0x10 + fileCount * 0x18)
-        stringTable = self.read(self._stringTableSize)
-        stringEndOffset = self._stringTableSize
-
-        self._headerSize = 0x10 + 0x18 * fileCount + self._stringTableSize
         self.files = []
-
-        for i in range(fileCount):
-            i = fileCount - i - 1
-            self.seek(0x10 + i * 0x18)
-
-            offset = self.readInt64()
-            size = self.readInt64()
-            nameOffset = self.readInt32()  # just the offset
-            name = (
-                stringTable[nameOffset:stringEndOffset]
-                .decode("utf-8")
-                .rstrip(" \t\r\n\0")
-            )
-            stringEndOffset = nameOffset
+        for offset, size, name, _ in self._readEntries():
             Print.info(f"{name} {hex(size)} bytes at {hex(offset)}", "OPEN")
-
-            self.readInt32()  # junk data
 
             if meta_only and "cnmt" not in name:
                 continue

@@ -5,6 +5,7 @@ from nsz.Fs.BaseFs import BaseFs
 import os
 import re
 from pathlib import Path
+from struct import Struct
 from nsz.nut import Print
 from nsz.nut import Titles
 from nsz import Fs
@@ -107,6 +108,8 @@ class Hfs0Stream(BaseFile):
 
 
 class Hfs0(Pfs0):
+    _entryFormat = Struct("<QQIIQ32s")
+
     def __init__(
         self,
         buffer,
@@ -141,42 +144,26 @@ class Hfs0(Pfs0):
                 % (str(self.magic), self.tellAbsolute() - 4)
             )
 
-        fileCount = self.readInt32()
-        stringTableSize = self.readInt32()
-        self.readInt32()  # junk data
-
-        self.seek(0x10 + fileCount * 0x40)
-        stringTable = self.read(stringTableSize)
-        stringEndOffset = stringTableSize
-
-        headerSize = 0x10 + 0x40 * fileCount + stringTableSize
         self.files = []
-
-        for i in range(fileCount):
-            i = fileCount - i - 1
-            self.seek(0x10 + i * 0x40)
-
-            offset = self.readInt64()
-            size = self.readInt64()
-            nameOffset = self.readInt32()  # just the offset
-            name = (
-                stringTable[nameOffset:stringEndOffset]
-                .decode("utf-8")
-                .rstrip(" \t\r\n\0")
-            )
-            stringEndOffset = nameOffset
+        for offset, size, name, hashInfo in self._readEntries():
+            hashSize, hashOffset, digest = hashInfo
+            if hashSize and hashOffset:
+                raise OSError(f"Nonzero HFS0 hash region offset for {name}")
+            if hashOffset + hashSize > size:
+                raise OSError(f"HFS0 hash region exceeds file size for {name}")
             Print.info(f"{name} {hex(size)} bytes at {hex(offset)}", "OPEN")
-
-            self.readInt32()  # junk data
 
             if meta_only and (name != "secure" and "cnmt" not in name):
                 continue
             f = Fs.factory(Path(name))
 
             f._path = name
+            f.hfs0HashSize = hashSize
+            f.hfs0HashOffset = hashOffset
+            f.hfs0Hash = digest
             f.offset = offset
             f.size = size
-            file = self.partition(offset + headerSize, f.size, f, meta_only=meta_only)
+            file = self.partition(offset + self._headerSize, f.size, f, meta_only=meta_only)
             self.files.append(file)
 
             # add title keys to nut.Titles if we happen to see a ticket
