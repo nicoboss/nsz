@@ -185,9 +185,18 @@ def processContainer(
                                 autoOpen=True,
                             )
                         )
-                    if INCOMPRESSIBLE_HEADER_SIZE - offsetFirstSection > 0:
+                    while (
+                        partitions
+                        and partitions[0].offset + partitions[0].size
+                        <= INCOMPRESSIBLE_HEADER_SIZE
+                    ):
+                        partitions.pop(0).close()
+                    if (
+                        partitions
+                        and partitions[0].offset < INCOMPRESSIBLE_HEADER_SIZE
+                    ):
                         partitions[0].seek(
-                            INCOMPRESSIBLE_HEADER_SIZE - offsetFirstSection
+                            INCOMPRESSIBLE_HEADER_SIZE - partitions[0].offset
                         )
 
                     partNr = 0
