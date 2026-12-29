@@ -68,6 +68,13 @@ class Section:
         self.cryptoCounter = f.read(16)
 
 
+class FakeSection:
+    def __init__(self, offset, size):
+        self.offset = offset
+        self.size = size
+        self.cryptoType = 1
+
+
 class Block:
     def __init__(self, f):
         self.f = f
@@ -94,9 +101,15 @@ def __decompressNcz(nspf, f):
         raise ValueError("No NCZSECTN found! Is this really a .ncz file?")
     sectionCount = readInt64(nspf)
     sections = [Section(nspf) for _ in range(sectionCount)]
+    if sections[0].offset - ncaHeaderSize > 0:
+        sections.insert(
+            0, FakeSection(ncaHeaderSize, sections[0].offset - ncaHeaderSize)
+        )
     nca_size = ncaHeaderSize
-    for i in range(sectionCount):
-        nca_size += sections[i].size
+    for s in sections:
+        nca_size += s.size
+    if sections[0].offset < ncaHeaderSize:
+        nca_size -= ncaHeaderSize - sections[0].offset
     pos = nspf.tell()
     blockMagic = nspf.read(8)
     nspf.seek(pos)
@@ -114,14 +127,16 @@ def __decompressNcz(nspf, f):
     hash.update(header)
 
     for s in sections:
-        # The first section can start inside the NCA header (at 0xC00 in small
-        # NCAs), which was written already: its data in the stream begins at the
-        # header's end
+        # One or more leading sections can start inside the NCA header (at
+        # 0xC00 in small NCAs), which was written already: its data in the
+        # stream begins at the header's end
         i = max(s.offset, ncaHeaderSize)
-        crypto = AESCTR(s.cryptoKey, s.cryptoCounter)
+        useCrypto = s.cryptoType in (3, 4)
+        crypto = AESCTR(s.cryptoKey, s.cryptoCounter) if useCrypto else None
         end = s.offset + s.size
         while i < end:
-            crypto.seek(i)
+            if useCrypto:
+                crypto.seek(i)
             chunkSz = 0x10000 if end - i > 0x10000 else end - i
             if useBlockCompression:
                 inputChunk = blockDecompressorReader.read(chunkSz)
@@ -129,7 +144,7 @@ def __decompressNcz(nspf, f):
                 inputChunk = decompressor.read(chunkSz)
             if not len(inputChunk):
                 break
-            if s.cryptoType in (3, 4):
+            if useCrypto:
                 inputChunk = crypto.encrypt(inputChunk)
             f.write(inputChunk)
             hash.update(inputChunk)

@@ -55,6 +55,13 @@ class Section:
         self.cryptoCounter = f.read(16)
 
 
+class FakeSection:
+    def __init__(self, offset, size):
+        self.offset = offset
+        self.size = size
+        self.cryptoType = 1
+
+
 class Block:
     def __init__(self, f):
         self.f = f
@@ -77,6 +84,10 @@ def __decompressNcz(nspf, f):
     assert nspf.read(8) == b"NCZSECTN"
     section_count = readInt64(nspf)
     sections = [Section(nspf) for _ in range(section_count)]
+    if sections[0].offset - nca_header_size > 0:
+        sections.insert(
+            0, FakeSection(nca_header_size, sections[0].offset - nca_header_size)
+        )
     pos = nspf.tell()
     useBlockCompression = nspf.read(8) == b"NCZBLOCK"
     nspf.seek(pos)
@@ -97,8 +108,13 @@ def __decompressNcz(nspf, f):
         s = sections[section_id]
         block_size = 1 << block_header.blockSizeExponent
         for block_i in range(block_header.numberOfBlocks):
+            expected_block_size = block_size
+            if block_i == block_header.numberOfBlocks - 1:
+                remainder = block_header.decompressedSize % block_size
+                if remainder > 0:
+                    expected_block_size = remainder
             data = nspf.read(block_header.compressedBlockSizeList[block_i])
-            if len(data) < block_size:
+            if len(data) < expected_block_size:
                 data = ZstdDecompressor().decompress(data)
             end = pos + len(data)
             while pos < end:
@@ -119,15 +135,17 @@ def __decompressNcz(nspf, f):
             # NCAs), which was written already: its data in the stream begins at the
             # header's end
             i = max(s.offset, nca_header_size)
-            crypto = AESCTR(s.cryptoKey, s.cryptoCounter)
+            use_crypto = s.cryptoType in (3, 4)
+            crypto = AESCTR(s.cryptoKey, s.cryptoCounter) if use_crypto else None
             end = s.offset + s.size
             while i < end:
-                crypto.seek(i)
+                if use_crypto:
+                    crypto.seek(i)
                 chunkSz = 0x400000 if end - i > 0x400000 else end - i
                 inputChunk = decompressor.read(chunkSz)
                 if not len(inputChunk):
                     break
-                if s.cryptoType in (3, 4):
+                if use_crypto:
                     inputChunk = crypto.encrypt(inputChunk)
                 f.write(inputChunk)
                 hash.update(inputChunk)

@@ -145,6 +145,7 @@ def __decompressContainer(
     nczStepLabel=None,
 ):
     CHUNK_SZ = 0x100000
+    ncaSizes = {}
     if write:
         for nspf in readContainer:
             if not nspf._path.endswith(".ncz"):
@@ -152,6 +153,7 @@ def __decompressContainer(
             else:
                 newFileName = Path(nspf._path).stem + ".nca"
                 nca_size = __getDecompressedNczSize(nspf)
+                ncaSizes[newFileName] = nca_size
                 writeContainer.add(newFileName, nca_size, pleaseNoPrint)
         writeContainer.updateHashHeader()
 
@@ -171,12 +173,18 @@ def __decompressContainer(
                 ".cnmt.nca"
             )
             hash = sha256()
+            copied = 0
             nspf.seek(0)
             while not nspf.eof():
                 inputChunk = nspf.read(CHUNK_SZ)
                 hash.update(inputChunk)
+                copied += len(inputChunk)
                 if write:
                     writeContainer.get(nspf._path).write(inputChunk)
+            if write and copied != nspf.size:
+                raise VerificationException(
+                    f"Copied size mismatch for {nspf._path}: expected {nspf.size}, got {copied}"
+                )
             if verifyFile:
                 hashHexdigest = hash.hexdigest()
                 if hasattr(nspf.f, "ticketless"):
@@ -223,6 +231,10 @@ def __decompressContainer(
                 barState,
                 newFileName,
             )
+            if written != ncaSizes[newFileName]:
+                raise VerificationException(
+                    f"Decompressed size mismatch for {newFileName}: expected {ncaSizes[newFileName]}, got {written}"
+                )
         else:
             written, hexHash = __decompressNcz(
                 nspf,
@@ -416,20 +428,17 @@ def __decompressNcz(
             reportProgress(decompressedBytes)
     hash.update(header)
 
-    firstSection = True
     for s in sections:
-        i = s.offset
+        # One or more leading sections can start inside the uncompressed NCA
+        # header (e.g. at 0xC00 in small NCAs); those bytes were already written
+        # as part of the header, so stream data always begins at 0x4000
+        i = max(s.offset, INCOMPRESSIBLE_HEADER_SIZE)
         useCrypto = s.cryptoType in (3, 4)
         crypto = None
         if useCrypto:
             assert isinstance(s, Header.Section)
             crypto = aes128.AESCTR(s.cryptoKey, s.cryptoCounter)
         end = s.offset + s.size
-        if firstSection:
-            firstSection = False
-            uncompressedSize = INCOMPRESSIBLE_HEADER_SIZE - sections[0].offset
-            if uncompressedSize > 0:
-                i += uncompressedSize
         while i < end:
             if useCrypto:
                 assert crypto is not None
@@ -661,52 +670,57 @@ def __decompressXcz(
 ):
     container = Xci.Xci()
     container.open(str(filePath), "rb")
-
-    if write:
-        filePathXci = changeExtension(filePath, ".xci")
-        outPath = (
-            filePathXci
-            if outputDir is None
-            else str(Path(outputDir).joinpath(Path(filePathXci).name))
-        )
-        Print.info(
-            "Decompressing {} -> {}".format(filePath, outPath), pleaseNoPrint=pleaseNoPrint
-        )
-        assert container.hfs0 is not None
-        with Xci.XciStream(
-            outPath, originalXciPath=filePath
-        ) as xci:  # need filepath to copy XCI container settings
-            assert xci.hfs0 is not None
+    try:
+        if write:
+            filePathXci = changeExtension(filePath, ".xci")
+            outPath = (
+                filePathXci
+                if outputDir is None
+                else str(Path(outputDir).joinpath(Path(filePathXci).name))
+            )
+            Print.info(
+                "Decompressing {} -> {}".format(filePath, outPath),
+                pleaseNoPrint=pleaseNoPrint,
+            )
+            assert container.hfs0 is not None
+            with Xci.XciStream(
+                outPath, originalXciPath=filePath
+            ) as xci:  # need filepath to copy XCI container settings
+                assert xci.hfs0 is not None
+                for partitionIn in container.hfs0:
+                    fileHashes = FileExistingChecks.ExtractHashes(partitionIn)
+                    hfsPartitionIn = xci.hfs0.add(
+                        partitionIn._path, 0x200, pleaseNoPrint
+                    )
+                    with Hfs0.Hfs0Stream(
+                        hfsPartitionIn, xci.f.tell()
+                    ) as partitionOut:
+                        __decompressContainer(
+                            partitionIn,
+                            partitionOut,
+                            fileHashes,
+                            write,
+                            raiseVerificationException,
+                            raisePfs0Exception,
+                            statusReportInfo,
+                            pleaseNoPrint,
+                        )
+                    xci.hfs0.resize(partitionIn._path, partitionOut.actualSize)
+            if statusReportInfo is None:
+                Print.progress("Complete", {"filePath": str(outPath)})
+        else:
+            assert container.hfs0 is not None
             for partitionIn in container.hfs0:
                 fileHashes = FileExistingChecks.ExtractHashes(partitionIn)
-                hfsPartitionIn = xci.hfs0.add(partitionIn._path, 0x200, pleaseNoPrint)
-                with Hfs0.Hfs0Stream(hfsPartitionIn, xci.f.tell()) as partitionOut:
-                    __decompressContainer(
-                        partitionIn,
-                        partitionOut,
-                        fileHashes,
-                        write,
-                        raiseVerificationException,
-                        raisePfs0Exception,
-                        statusReportInfo,
-                        pleaseNoPrint,
-                    )
-                xci.hfs0.resize(partitionIn._path, partitionOut.actualSize)
-        if statusReportInfo is None:
-            Print.progress("Complete", {"filePath": str(outPath)})
-    else:
-        assert container.hfs0 is not None
-        for partitionIn in container.hfs0:
-            fileHashes = FileExistingChecks.ExtractHashes(partitionIn)
-            __decompressContainer(
-                partitionIn,
-                None,
-                fileHashes,
-                write,
-                raiseVerificationException,
-                raisePfs0Exception,
-                statusReportInfo,
-                pleaseNoPrint,
-            )
-
-    container.close()
+                __decompressContainer(
+                    partitionIn,
+                    None,
+                    fileHashes,
+                    write,
+                    raiseVerificationException,
+                    raisePfs0Exception,
+                    statusReportInfo,
+                    pleaseNoPrint,
+                )
+    finally:
+        container.close()
